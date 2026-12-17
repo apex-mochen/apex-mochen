@@ -1,63 +1,46 @@
-# LLM Data + Serving Systems
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/signature-dark.svg"><img alt="mochen" src="./assets/signature-light.svg" width="205"></picture></p>
 
-Foundation-model data and inference systems: dedup, decontamination, peak memory, and KV-cache lifecycle.
+<p align="center">I optimize LLM inference and build tools to clean, deduplicate and sample pretraining data.</p>
 
-- **22 merged** Data-Juicer PRs — MinHash/SimHash dedup, bounded-block memory, Ray BTS MinHash fold (1M tokens 3,959 → 75 MiB)
-- **6 merged** vLLM core PRs — KV cache, prefix caching, KV events
-- **llm-data-curation-lab** — 48 commits / 63 tests; streaming cleaning, MinHash/SimHash near-dedup, 13-gram decontamination, weighted mixing
-- **53 reviews** on external vLLM PRs, **51** I would defend as substantive
-- Focus: cache lifecycle, prefix-cache correctness, connector pinning, and event ordering
+<p align="center"><samp><a href="https://github.com/apex-mochen/llm-serving-benchmark-lab">inference</a> · <a href="https://github.com/apex-mochen/llm-data-curation-lab">pretraining data</a> · <a href="https://github.com/apex-mochen/servediff">servediff</a> · <a href="https://github.com/apex-mochen/llm-data-curation-lab/blob/master/docs/CASE-STUDY.md">notes</a></samp></p>
 
-## vLLM core — merged
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark-0.gif"><img alt="Reuse a shared prefix in the KV cache" src="./assets/light-0.gif" width="32%"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark-1.gif"><img alt="Detect near-duplicate documents" src="./assets/light-1.gif" width="32%"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark-2.gif"><img alt="Mix pretraining data from different sources" src="./assets/light-2.gif" width="32%"></picture></p>
 
-| PR | What changed |
-|---|---|
-| [#61976](https://github.com/vllm-project/vllm/pull/61976) | Priority scheduling: keep scheduling running requests after a priority self-preemption instead of exiting early |
-| [#59962](https://github.com/vllm-project/vllm/pull/59962) | RecoverSSM: choose the correct state slot at exact block boundaries; unify KDA commit planning and V2 post-processing indices |
-| [#59790](https://github.com/vllm-project/vllm/pull/59790) | KV offload P2P: hold store pins and AbortAck until NIXL transfers reach a terminal state |
-| [#59959](https://github.com/vllm-project/vllm/pull/59959) | `LLM.score()`: stop mutating caller-owned sampling params |
-| [#59263](https://github.com/vllm-project/vllm/pull/59263) | Batch Chat: forward the reasoning wiring so constrained output still works when thinking is off |
-| [#59399](https://github.com/vllm-project/vllm/pull/59399) | Multimodal: regression coverage for scoped processor kwargs precedence |
+## Open source
 
-## Selected reviews
+[**110** merged PRs](https://github.com/search?q=is%3Apr%20author%3Aapex-mochen%20is%3Amerged%20-user%3Aapex-mochen&type=pullrequests) across **11** external repositories · [**110** PRs reviewed](https://github.com/search?q=is%3Apr%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2026-12-17
 
-These are reviews where the finding changed a decision, not just a comment.
+Data-Juicer **86** · vLLM **6** · SGLang **3** · fsspec **5** · 7 other repositories **10**
 
-- [#63936](https://github.com/vllm-project/vllm/pull/63936) — blocked merge on an unexplained **3/128 output mismatch** in NIXL/Mooncake early KV receive; asked for a deterministic root cause or a narrower gate before treating it as safe.
-- [#66523](https://github.com/vllm-project/vllm/pull/66523) — caught the extensible-KV warmup `commit(1, shrink=True)` edge; the author then escalated it to **block-outermost layout** and **DCP capture-table** contracts. Merged as `3319c629a1` on 2026-11-12.
-- [#66502](https://github.com/vllm-project/vllm/pull/66502) — found the **zero-missing-page / full-prefix-hit** boundary in Mooncake HiSparse imports, where host registration or completion bookkeeping can run with no transfer.
-- [#66738](https://github.com/vllm-project/vllm/pull/66738) — found the **sticky prefill backoff cap**: one transient idle step can halve a request's chunk for its whole lifetime.
-- [#65132](https://github.com/vllm-project/vllm/pull/65132) — challenged a "no accuracy regression" claim when GPQA run 1 had **p=0.013**; asked for a third paired run or an equivalence interval.
-- [#66595](https://github.com/vllm-project/vllm/pull/66595) — flagged an AIME25 exact-match drop (0.800 → 0.783) in a RecoverSSM deferred-commit PR and asked whether it was noise or a regression.
-- [#62278](https://github.com/vllm-project/vllm/pull/62278) — found the `F < A` / `F == A` boundary in the shared-prefix junction set used by SWA, Mamba and offloading.
-- [#66903](https://github.com/vllm-project/vllm/pull/66903) — on a scheduler idle-group optimization, asked for a spy test proving the per-step calls are actually skipped, not only that correctness is unchanged.
+**LLM inference**　I work on scheduling, KV cache reuse and transfers in vLLM and SGLang.
 
-## Current work
+**Data engineering**　I stream documents and process them in chunks to keep memory use in check.
 
-- [#64875](https://github.com/vllm-project/vllm/pull/64875) — EAGLE/no-draft-group and periodic-SWA prefix-cache fixes (open, CI green)
-- [#66968](https://github.com/vllm-project/vllm/pull/66968) — publish `AllBlocksCleared` immediately after a successful prefix-cache reset (open, CI green); A/B on local RTX 4060 + vLLM 0.30 backport: baseline delivered the event only after the next request (12.174 s), patched delivered it 0.002309 s after reset while idle.
-- vLLM-Omni: serializer/connector work ([#9977](https://github.com/vllm-project/vllm-omni/pull/9977) merged); [#10412](https://github.com/vllm-project/vllm-omni/pull/10412) resolves the headless NixlConnector `sender_host="auto"` metadata failure (#9357); [#10485](https://github.com/vllm-project/vllm-omni/pull/10485) merged the MRv2 tuple-output guard regression fix for CosyVoice3 + DSpark (#10425), with the reviewed contributor commits and attribution preserved from [#10470](https://github.com/vllm-project/vllm-omni/pull/10470)
-- Mooncake: [#5059](https://github.com/kvcache-ai/Mooncake/pull/5059) fixes a stranded pending admission after dropping an abandoned TCP queue head
-- SGLang: [#42488](https://github.com/sgl-project/sglang/pull/42488) fixes HiCache eviction stopping after one failed unlink (approved)
+**Data algorithms**　I study near-duplicate detection, benchmark contamination and how to mix data sources.
 
-## Other merged contributions
+<details>
+<summary>Browse merged PRs by repository</summary>
 
-| Project | Work |
-|---|---|
-| [Data-Juicer](https://github.com/datajuicer/data-juicer) — **22 merged** ([#1188](https://github.com/datajuicer/data-juicer/pull/1188), [#1189](https://github.com/datajuicer/data-juicer/pull/1189), [#1198](https://github.com/datajuicer/data-juicer/pull/1198), #1119/#1123/#1125/#1127/#1128/#1129, …) | Bounded-block memory: MinHash shingle fold (1M tokens RSS 345 → 268 MiB), word-count chunks (245 → 185 MiB), Ray BTS MinHash fold (3,959 → 75 MiB, −98.1%); dedup hash-column reads and boundary fixes |
-| [Mooncake #4895](https://github.com/kvcache-ai/Mooncake/pull/4895) | ASan allocation/deallocation mismatch in `session_tag_test`: align nothrow and array new/delete with malloc/free |
-| [SGLang #42077](https://github.com/sgl-project/sglang/pull/42077) | HiCache: replace a full-directory scan with a target-file check on the no-metadata path |
-| [SGLang #40899](https://github.com/sgl-project/sglang/pull/40899) | Co-author: narrow image/audio OSError handling so EMFILE and server faults stay visible |
+- **datajuicer/data-juicer (86)**　[#1368](https://github.com/datajuicer/data-juicer/pull/1368) · [#1362](https://github.com/datajuicer/data-juicer/pull/1362) · [#1296](https://github.com/datajuicer/data-juicer/pull/1296) · [#1297](https://github.com/datajuicer/data-juicer/pull/1297) · [#1363](https://github.com/datajuicer/data-juicer/pull/1363) · [#1365](https://github.com/datajuicer/data-juicer/pull/1365) · [#1369](https://github.com/datajuicer/data-juicer/pull/1369) · [#1364](https://github.com/datajuicer/data-juicer/pull/1364) · [#1371](https://github.com/datajuicer/data-juicer/pull/1371) · [#1370](https://github.com/datajuicer/data-juicer/pull/1370) · [#1306](https://github.com/datajuicer/data-juicer/pull/1306) · [#1366](https://github.com/datajuicer/data-juicer/pull/1366) · [#1221](https://github.com/datajuicer/data-juicer/pull/1221) · [#1356](https://github.com/datajuicer/data-juicer/pull/1356) · [#1353](https://github.com/datajuicer/data-juicer/pull/1353) · [#1333](https://github.com/datajuicer/data-juicer/pull/1333) · [#1352](https://github.com/datajuicer/data-juicer/pull/1352) · [#1298](https://github.com/datajuicer/data-juicer/pull/1298) · [#1351](https://github.com/datajuicer/data-juicer/pull/1351) · [#1349](https://github.com/datajuicer/data-juicer/pull/1349) · [#1358](https://github.com/datajuicer/data-juicer/pull/1358) · [#1295](https://github.com/datajuicer/data-juicer/pull/1295) · [#1338](https://github.com/datajuicer/data-juicer/pull/1338) · [#1345](https://github.com/datajuicer/data-juicer/pull/1345) · [#1281](https://github.com/datajuicer/data-juicer/pull/1281) · [#1241](https://github.com/datajuicer/data-juicer/pull/1241) · [#1294](https://github.com/datajuicer/data-juicer/pull/1294) · [#1282](https://github.com/datajuicer/data-juicer/pull/1282) · [#1267](https://github.com/datajuicer/data-juicer/pull/1267) · [#1285](https://github.com/datajuicer/data-juicer/pull/1285) · [#1350](https://github.com/datajuicer/data-juicer/pull/1350) · [#1243](https://github.com/datajuicer/data-juicer/pull/1243) · [#1254](https://github.com/datajuicer/data-juicer/pull/1254) · [#1239](https://github.com/datajuicer/data-juicer/pull/1239) · [#1242](https://github.com/datajuicer/data-juicer/pull/1242) · [#1290](https://github.com/datajuicer/data-juicer/pull/1290) · [#1256](https://github.com/datajuicer/data-juicer/pull/1256) · [#1231](https://github.com/datajuicer/data-juicer/pull/1231) · [#1227](https://github.com/datajuicer/data-juicer/pull/1227) · [#1291](https://github.com/datajuicer/data-juicer/pull/1291) · [#1260](https://github.com/datajuicer/data-juicer/pull/1260) · [#1258](https://github.com/datajuicer/data-juicer/pull/1258) · [#1226](https://github.com/datajuicer/data-juicer/pull/1226) · [#1266](https://github.com/datajuicer/data-juicer/pull/1266) · [#1240](https://github.com/datajuicer/data-juicer/pull/1240) · [#1251](https://github.com/datajuicer/data-juicer/pull/1251) · [#1303](https://github.com/datajuicer/data-juicer/pull/1303) · [#1287](https://github.com/datajuicer/data-juicer/pull/1287) · [#1230](https://github.com/datajuicer/data-juicer/pull/1230) · [#1300](https://github.com/datajuicer/data-juicer/pull/1300) · [#1299](https://github.com/datajuicer/data-juicer/pull/1299) · [#1292](https://github.com/datajuicer/data-juicer/pull/1292) · [#1217](https://github.com/datajuicer/data-juicer/pull/1217) · [#1259](https://github.com/datajuicer/data-juicer/pull/1259) · [#1238](https://github.com/datajuicer/data-juicer/pull/1238) · [#1255](https://github.com/datajuicer/data-juicer/pull/1255) · [#1219](https://github.com/datajuicer/data-juicer/pull/1219) · [#1216](https://github.com/datajuicer/data-juicer/pull/1216) · [#1232](https://github.com/datajuicer/data-juicer/pull/1232) · [#1233](https://github.com/datajuicer/data-juicer/pull/1233) · [#1222](https://github.com/datajuicer/data-juicer/pull/1222) · [#1228](https://github.com/datajuicer/data-juicer/pull/1228) · [#1215](https://github.com/datajuicer/data-juicer/pull/1215) · [#1214](https://github.com/datajuicer/data-juicer/pull/1214) · [#1198](https://github.com/datajuicer/data-juicer/pull/1198) · [#1189](https://github.com/datajuicer/data-juicer/pull/1189) · [#1188](https://github.com/datajuicer/data-juicer/pull/1188) · [#1192](https://github.com/datajuicer/data-juicer/pull/1192) · [#1191](https://github.com/datajuicer/data-juicer/pull/1191) · [#1190](https://github.com/datajuicer/data-juicer/pull/1190) · [#1165](https://github.com/datajuicer/data-juicer/pull/1165) · [#1154](https://github.com/datajuicer/data-juicer/pull/1154) · [#1171](https://github.com/datajuicer/data-juicer/pull/1171) · [#1164](https://github.com/datajuicer/data-juicer/pull/1164) · [#1169](https://github.com/datajuicer/data-juicer/pull/1169) · [#1153](https://github.com/datajuicer/data-juicer/pull/1153) · [#1148](https://github.com/datajuicer/data-juicer/pull/1148) · [#1146](https://github.com/datajuicer/data-juicer/pull/1146) · [#1147](https://github.com/datajuicer/data-juicer/pull/1147) · [#1145](https://github.com/datajuicer/data-juicer/pull/1145) · [#1129](https://github.com/datajuicer/data-juicer/pull/1129) · [#1128](https://github.com/datajuicer/data-juicer/pull/1128) · [#1127](https://github.com/datajuicer/data-juicer/pull/1127) · [#1119](https://github.com/datajuicer/data-juicer/pull/1119) · [#1125](https://github.com/datajuicer/data-juicer/pull/1125) · [#1123](https://github.com/datajuicer/data-juicer/pull/1123)
+- **vllm-project/vllm (6)**　[#61976](https://github.com/vllm-project/vllm/pull/61976) · [#59790](https://github.com/vllm-project/vllm/pull/59790) · [#59962](https://github.com/vllm-project/vllm/pull/59962) · [#59263](https://github.com/vllm-project/vllm/pull/59263) · [#59959](https://github.com/vllm-project/vllm/pull/59959) · [#59399](https://github.com/vllm-project/vllm/pull/59399)
+- **fsspec/filesystem_spec (5)**　[#2510](https://github.com/fsspec/filesystem_spec/pull/2510) · [#2527](https://github.com/fsspec/filesystem_spec/pull/2527) · [#2519](https://github.com/fsspec/filesystem_spec/pull/2519) · [#2520](https://github.com/fsspec/filesystem_spec/pull/2520) · [#2513](https://github.com/fsspec/filesystem_spec/pull/2513)
+- **awesome-dsh-plugin/awesome-dsh-plugin (4)**　[#5232](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5232) · [#5240](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5240) · [#5229](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5229) · [#5067](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5067)
+- **sgl-project/sglang (3)**　[#41039](https://github.com/sgl-project/sglang/pull/41039) · [#46855](https://github.com/sgl-project/sglang/pull/46855) · [#42077](https://github.com/sgl-project/sglang/pull/42077)
+- **UKGovernmentBEIS/inspect_ai (1)**　[#6923](https://github.com/UKGovernmentBEIS/inspect_ai/pull/6923)
+- **huggingface/datatrove (1)**　[#557](https://github.com/huggingface/datatrove/pull/557)
+- **datajuicer/DataJevBench (1)**　[#2](https://github.com/datajuicer/DataJevBench/pull/2)
+- **vllm-project/vllm-omni (1)**　[#9977](https://github.com/vllm-project/vllm-omni/pull/9977)
+- **BerriAI/litellm (1)**　[#43577](https://github.com/BerriAI/litellm/pull/43577)
+- **kvcache-ai/Mooncake (1)**　[#4895](https://github.com/kvcache-ai/Mooncake/pull/4895)
 
-## Project
+[Reviews](https://github.com/search?q=is%3Apr%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · [Open PRs](https://github.com/search?q=is%3Apr%20author%3Aapex-mochen%20is%3Aopen%20-user%3Aapex-mochen&type=pullrequests)
 
-**[LLM Serving Benchmark Lab](https://github.com/apex-mochen/llm-serving-benchmark-lab)**
+</details>
 
-Same host, same GPU, same model comparisons of vLLM / SGLang concurrency: per-request data, run config, GPU telemetry, FastAPI/SQLite result browser, and raw evidence export. AI-assisted; finite batches are not extrapolated to steady-state capacity, and trace measurement is still being validated.
+## Merge Garden
 
-## Technical notes
+One plant per repository · Numbers show merged PRs
 
-- vLLM scheduler underflow: [Juejin](https://juejin.cn/post/7688885975998726180) · [Zhihu](https://zhuanlan.zhihu.com/p/2090576214847125367)
-- MiniMax M2 streaming end tag: [Juejin](https://juejin.cn/post/7688910933352939556) · [Zhihu](https://zhuanlan.zhihu.com/p/2090577301230690831)
+[![Explore the 11 repositories in Merge Garden](./assets/merge-garden.gif)](https://apex-mochen.github.io/apex-mochen/#garden)
 
-Code and experiments include AI assistance; each PR states the exact change, validation scope, and remaining limits.
+<p align="center"><a href="https://apex-mochen.github.io/apex-mochen/#dash"><img src="./assets/dash.svg" width="32%" alt="Play Cache Dash"></a> <a href="https://apex-mochen.github.io/apex-mochen/#pairs"><img src="./assets/pairs.svg" width="32%" alt="Play Dedup Pairs"></a> <a href="https://apex-mochen.github.io/apex-mochen/#bento"><img src="./assets/bento.svg" width="32%" alt="Play Batch Bento"></a></p>
