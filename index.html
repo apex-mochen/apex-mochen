@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mochen’s Pocket Arcade</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0b111d;color:#eff4fa;font:15px/1.55 "Segoe UI",sans-serif;min-height:100svh;display:grid;place-items:center}main{width:min(860px,94vw);padding:22px 0}header,nav,.bar,footer,.bins,.options{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding-bottom:16px}h1{font:700 25px Consolas,monospace;margin:0;letter-spacing:-1px}h1 span{color:#6de6cd}a{color:#9dd2ff;text-decoration:none}small,footer{color:#9daec7;font:13px Consolas,monospace}
+button{border:1px solid #354967;border-radius:7px;color:#d8e5f7;background:#162237;font:600 15px Consolas,monospace;cursor:pointer;padding:10px 15px;touch-action:manipulation}button:hover,button:focus-visible,button.active{color:#8ff8dd;border-color:#67dcc7;background:#193336}button:disabled{opacity:.4;cursor:auto}nav button{flex:1}nav{margin-bottom:16px}
+section{background:#10192a;border:1px solid #2b3a53;border-radius:12px;overflow:hidden}
+.bar{padding:15px 20px;font:600 17px Consolas,monospace}.bar b{color:#ffd68e;font-size:14px}canvas{image-rendering:pixelated;display:block;width:100%;touch-action:manipulation}#art{position:relative}#zones{display:flex;position:absolute;inset:0 1.5% 1% 12.5%}#zones button{flex:1;min-width:0;padding:0;background:transparent;border:1px solid transparent}#zones button:hover,#zones button:focus-visible{border-color:#8debd1;background:#6affdd0d}#info{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;flex-wrap:wrap;padding:12px 8px;font-size:15px;color:#98ead8}
+#game{min-height:216px;display:grid;align-content:center;padding:6px 20px 16px;position:relative}#game:empty{display:none}#hint{margin:0;padding:10px 18px 0;color:#d6e1f3;text-align:center;min-height:38px}#buttons{padding:6px 14px 16px;display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap}#buttons:empty{display:none}.cta{background:#80e5cd;color:#101b23;border:none;min-width:145px}.cta:hover{background:#a7f7dc;color:#0b111d}footer{margin-top:14px;line-height:1.7}#deck{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:550px;width:100%;margin:0 auto}.card{height:78px;font-size:28px;padding:5px;background:repeating-linear-gradient(135deg,#1c2c4e 0 4px,#1a2946 4px 8px);color:#8ba5d5;border:2px solid #395276}.card.show{background:#243d5b;color:white}.card.matched{background:#153537;border-color:#389987}.card svg{width:50px;height:50px;display:block;margin:auto}.queue{display:flex;gap:6px;justify-content:center;padding:7px 0 17px;flex-wrap:wrap}.queue span,.unit{display:grid;place-items:center;min-width:30px;height:31px;color:#0b1a30;font:bold 17px Consolas,monospace;border-radius:4px}.queue span:first-child{outline:2px solid white;outline-offset:2px;margin-right:6px}.bins button{flex:1;text-align:left;padding:13px 10px;min-width:0}.meter{height:39px;display:flex;gap:1px;margin:12px 0;background:repeating-linear-gradient(to right,#0a1323 0 calc(10% - 1px),#2a3b4e calc(10% - 1px) 10%)}.unit{min-width:0;height:100%}.tag{text-align:center;margin:0 0 8px;color:#abc0df;font:14px Consolas,monospace}.bins b{color:#f7ce79;float:right}.note{margin:14px auto 4px;max-width:680px;text-align:center;color:#aabbd4}.note a{font-weight:600}#art[hidden],#zones[hidden],#info[hidden],#hint[hidden]{display:none}#gardenKey{display:none}
+@media(max-width:580px){h1{font-size:19px}small,footer{font-size:11px}nav{display:grid;grid-template-columns:1fr 1fr;gap:7px}nav button{padding:9px 3px;font-size:14px}.bar{font-size:15px;padding:13px 10px}.bar b{font-size:12px}#game{padding:5px 9px 10px}.bins{gap:6px}.bins button{font-size:13px;padding:9px 5px}.card{height:65px}.card svg{width:38px;height:38px}#deck{gap:6px}#hint,.note,#info{font-size:14px}.queue{gap:4px}.queue span{min-width:23px}footer{flex-wrap:wrap}.unit{font-size:13px}#gardenKey{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:8px}#gardenKey button{font-size:12px;padding:6px}#gardenKey[hidden]{display:none}}
+</style><main><header><h1>mochen<span> / </span>pocket arcade</h1><small>@apex-mochen</small></header><nav id="tabs"></nav>
+<section><div class="bar"><span id="name"></span><b id="score"></b></div><div id="art"><canvas width="420" height="126"></canvas><div id="zones"></div></div><div id="gardenKey"></div><div id="game"></div><p id="hint" aria-live="polite"></p><div id="info"></div><div id="buttons"></div></section><div class="note" id="note"></div><footer><span>MOCHEN　✧　2026</span><span id="keys"></span></footer></main>
+<script>
+
+const cv=document.querySelector('canvas'),ctx=cv.getContext('2d')
+function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function sprite(s,x,y,p,z=1){s.forEach((line,i)=>[...line].forEach((c,j)=>{if(p[c])box(x+j*z,y+i*z,z,z,p[c])}))}
+function cat(x,y,blink){
+const rows=['##...........##','#w#.........#w#','#wp#########pw#','#wpwwwwwwwtwpw#','#wwwwwwwwtttww#','#wwwwwwwwwtwww#',blink?'#wwwwwwwwwwwww#':'#ww##wwwww##ww#','#ww##wwwww##ww#','#wppwww#wwwppw#','#wwwww#w#wwwww#','.##wwwwwwwww##.','..#bbbbbbbbb#..','..#ttttttttt##.','..#ww#www#ww#t#','..####www####.#']
+sprite(rows,x-15,y-30,{'#':'#0b1424',w:'#f1f1f8',b:'#0f98ad',t:'#55f1df',p:'#fd9aa9'},2)
+}
+function chest(x,y,hot=false){
+box(x-25,y-24,50,25,'#091327');box(x-23,y-24,46,22,hot?'#258d8d':'#24668a');box(x-21,y-20,42,15,'#123454')
+box(x-26,y-28,52,11,'#07172e');box(x-24,y-26,48,7,hot?'#79ffe4':'#57c4ce');box(x-22,y-26,44,2,'#abf5f3');box(x-23,y-20,46,2,'#2693a8')
+for(const i of [-20,16])box(x+i,y-16,4,11,'#348eae')
+box(x-5,y-21,10,11,'#0a1b32');box(x-3,y-20,6,8,'#ffd07c');box(x-1,y-17,2,4,'#945139')
+}
+function sky(w,h,t){
+for(let j=0;j<h;j++)box(0,j,w,1,'rgb('+(16+Math.floor(19*j/h))+','+(25+Math.floor(38*j/h))+','+(55+Math.floor(46*j/h))+')')
+for(let i=0;i<54;i++){let x=(i*79+11)%w,y=(i*i*53+13)%Math.floor(h*.72),light=Math.sin(t*3+i)>0.7;box(x,y,1,1,light?'#f4f9ff':'#6c86ad');if(light&&i%4===0){box(x-1,y,3,1,'#ffe8a1');box(x,y-1,1,3,'#ffe8a1')}}
+for(let x=0,i=0;x<w;x+=11,i++){let top=h-Math.floor((.22+.09*Math.sin(i*32)+.035*Math.sin(i*63))*h);box(x,top,11,h-top,'#182945');if(i%4===2)box(x+2,top-6,1,6,'#182945');for(let j=0;j<4;j++)if((j+i)%3===0)box(x+3,top+3+j*5,2,2,'#355678')}
+box(0,h-14,w,14,'#0e1c35');box(0,h-15,w,2,'#3b6077')
+}
+
+const $=id=>document.getElementById(id),data=[{"repo":"datajuicer/data-juicer","num":86,"url":"https://github.com/datajuicer/data-juicer/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"vllm-project/vllm","num":6,"url":"https://github.com/vllm-project/vllm/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"fsspec/filesystem_spec","num":5,"url":"https://github.com/fsspec/filesystem_spec/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"awesome-dsh-plugin/awesome-dsh-plugin","num":4,"url":"https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"sgl-project/sglang","num":3,"url":"https://github.com/sgl-project/sglang/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"UKGovernmentBEIS/inspect_ai","num":1,"url":"https://github.com/UKGovernmentBEIS/inspect_ai/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"huggingface/datatrove","num":1,"url":"https://github.com/huggingface/datatrove/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"datajuicer/DataJevBench","num":1,"url":"https://github.com/datajuicer/DataJevBench/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"vllm-project/vllm-omni","num":1,"url":"https://github.com/vllm-project/vllm-omni/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"BerriAI/litellm","num":1,"url":"https://github.com/BerriAI/litellm/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"},{"repo":"kvcache-ai/Mooncake","num":1,"url":"https://github.com/kvcache-ai/Mooncake/pulls?q=is%3Apr+author%3Aapex-mochen+is%3Amerged"}],names=['Merge Garden','Cache Dash','Dedup Pairs','Batch Bento'],links=['garden','dash','pairs','bento']
+let mode=-1,elapsed=0,last=performance.now(),state={},active=0
+const colors=['#72edd1','#ffc97c','#faa9ac','#aeb7ff','#82ceff']
+function drawCat(x,y,t){cat(x,y,Math.sin(t*2.25)>.97)}
+function button(text,fn,cl=''){const n=document.createElement('button');n.textContent=text;n.onclick=fn;n.className=cl;return n}
+function ops(...list){$('buttons').replaceChildren(...list.map(([s,f],i)=>button(s,f,i?'':'cta')))}
+function msg(t){$('hint').textContent=t}
+function points(t){$('score').textContent=t}
+function chooseFlower(i){active=i;let d=data[i];$('info').innerHTML='<a href="'+d.url+'" target="_blank" rel="noopener">'+d.repo+' ↗</a>  ·  '+d.num+' merged PR'+(d.num===1?'':'s')}
+function garden(t){
+ sky(420,126,t)
+ for(let x=0;x<420;x+=4){box(x,111,4,3,'#319887');box(x,114,4,2,'#144952');if(x%12===0)box(x,108,2,3,'#4eb898')}
+ for(let i=0;i<11;i++){
+ let x=68+i*33,c=colors[(i+1)%5],s=data[i].num,h=Math.round(11+Math.log2(s+1)*7),y=97-h,dx=Math.round(Math.sin(t*1.5+i)*2)
+ box(x-12,98,24,4,'#692e41');box(x-10,101,20,10,'#a94d48');box(x-9,101,15,9,'#d97855');box(x-12,97,24,4,'#f79c69');box(x-9,98,7,1,'#fff1a7')
+ for(let j=0;j<h;j++)box(x-1+dx*j/h,97-j,3,1,'#66dd9d')
+ for(let j=0;j<Math.max(2,Math.floor(h/11));j++){
+ let a=j%2?1:-1,b=91-j*9
+ box(x+(a>0?1:-9),b-4,9,4,'#35ad87');box(x+(a>0?4:-10),b-6,7,4,'#86eba7')
+ }
+ const u=x+dx
+ if(i%3===0){for(let k=0;k<6;k++){let a=k*Math.PI/3;box(u+Math.cos(a)*6-3,y+Math.sin(a)*6-3,7,7,c)}box(u-3,y-3,7,7,'#f57760');box(u-2,y-2,4,4,'#ffe4a4')}
+ else if(i%3===1){box(u-6,y-7,13,10,c);box(u-8,y-10,4,9,c);box(u+5,y-10,4,9,c);box(u-1,y-11,3,5,c);box(u-4,y+2,9,3,c);box(u-4,y-5,2,5,'#fff6de')}
+ else{box(u-7,y-3,15,7,c);box(u-3,y-7,7,15,c);box(u-3,y-3,7,7,'#ffd96c');box(u-1,y-2,3,3,'#fff2b0')}
+ ctx.textAlign='center';ctx.font='bold 10px monospace';ctx.fillStyle='#ecfbff';ctx.fillText(s,x,y-16)
+ }
+ drawCat(28,110+Math.round(Math.sin(t*3)),t)
+ const xx=219+Math.sin(t*1.5)*157,yy=24+Math.sin(t*3)*9,f=Math.round(3+2*Math.sin(t*15));box(xx-f,yy-2,f,5,'#ffafdb');box(xx+2,yy-2,f,5,'#ffafdb');box(xx,yy,2,5,'#ffe991')
+}
+function select(i){
+ mode=i;elapsed=0;state={};$('tabs').querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j))
+ $('name').textContent=names[i];$('art').hidden=i>1;$('zones').hidden=$('info').hidden=$('gardenKey').hidden=i!==0;$('hint').hidden=i===0;$('game').replaceChildren();$('buttons').replaceChildren()
+ $('note').textContent=['Each plant represents a repository. Pick one to see its merged PRs.','Jump over cache misses. Pick up gold tokens for extra points.','Find matching pairs of pixel icons. Fewer turns are better.','Pack the requests into three batches of 10. Requests arrive in order.'][i]
+ $('keys').textContent=['GitHub snapshot · 2026-12-17','TAP / SPACE　jump　 P　pause','Tap two cards to flip them','1 / 2 / 3　place　 U　undo'][i]
+ if(i===0){points('110 merges · 11 repos');chooseFlower(0);garden(0)}
+ if(i===1)resetDash()
+ if(i===2)startPairs()
+ if(i===3)bento()
+}
+function resetDash(){
+ state={on:false,over:false,pause:false,y:0,v:0,dist:0,score:0,hurdles:[{x:199,h:17},{x:343,h:20}],tokens:[{x:139,y:82},{x:277,y:77}],speed:125};points('0 pts');msg('Ready? Jump over the red spikes.');ops(['▶ Start',jump]);dash(0)
+}
+function jump(){let s=state;if(s.over){resetDash();s=state}if(s.pause)return pause();if(!s.on){s.on=true;msg('Run!');ops(['Jump',jump],['Pause',pause],['Reset',resetDash]);return}if(s.y<=0)s.v=282}
+function pause(){let s=state;if(!s.on||s.over)return;s.pause=!s.pause;msg(s.pause?'Paused':'Run!');if(s.pause)ops(['Resume',pause],['Reset',resetDash]);else ops(['Jump',jump],['Pause',pause],['Reset',resetDash])}
+function dash(dt){
+ let s=state;if(s.on&&!s.over&&!s.pause){
+ s.dist+=s.speed*dt;s.speed=Math.min(220,125+s.dist*.018);s.y=Math.max(0,s.y+s.v*dt-415*dt*dt);s.v=s.y>0?s.v-830*dt:0
+ for(let o of [...s.hurdles,...s.tokens])o.x-=s.speed*dt
+ for(let o of s.hurdles){
+ if(Math.abs(o.x-58)<14&&s.y<o.h-3){s.over=true;msg('Cache miss! You scored '+s.score+' points.');ops(['↻ Run again',jump]);break}
+ if(o.x<36&&!o.scored){o.scored=true;s.score+=10}}
+ for(let o of s.tokens)if(!o.got&&Math.abs(o.x-58)<17&&Math.abs(96-s.y-o.y)<20){o.got=true;s.score+=5}
+ if(s.hurdles.at(-1).x<330){let x=s.hurdles.at(-1).x+Math.max(139,s.speed*.86)+Math.random()*52;s.hurdles.push({x,h:16+Math.round(Math.random()*8)});s.tokens.push({x:x-6,y:51+Math.random()*14})}
+ s.hurdles=s.hurdles.filter(o=>o.x>-18);s.tokens=s.tokens.filter(o=>o.x>-18);points(s.score+' pts')
+ }
+ sky(420,126,s.dist/110)
+ for(let x=-(s.dist%24);x<420;x+=24)box(x,116,12,2,'#3e7290')
+ for(let o of s.hurdles)for(let j=0;j<o.h;j++){let a=Math.floor(j*.57);box(o.x-a,111-o.h+j,2*a+2,1,'#f75c79');box(o.x-a,111-o.h+j,2,1,'#ffb1b8')}
+ for(let o of s.tokens)if(!o.got){box(o.x-5,o.y-5,11,10,'#dd9231');box(o.x-3,o.y-7,7,14,'#ffc55e');box(o.x-1,o.y-4,2,8,'#fff0a9')}
+ if(s.on&&!s.over)for(let j=0;j<3;j++)box(40-(s.dist/2+j*8)%24,104-j*2-s.y,j+3,2,'#7cefd4')
+ drawCat(58,111-s.y-(s.on&&!s.over?Math.abs(Math.sin(s.dist*.09))*2:0),s.dist*.01)
+}
+cv.onclick=()=>{if(mode===1)jump()}
+const icons=[
+['..xx.xx.','.xxxxxxx','.xxxxxxx','..xxxxx.','...xxx..','....x...'],
+['...xx...','..xxxx..','.xxxxxx.','xxxxxxxx','..xxxx..','..xxxx..','..xxxx..'],
+['...xx...','..xxxx..','xxxxxxxx','.xxxxxx.','..xxxx..','.xx..xx.','xx....xx'],
+['xx....xx','xxxxxxxx','xx.xx.xx','xxxxxxxx','.xx..xx.','..xxxx..'],
+['..xxxx..','.xxxxxx.','xxxxxxxx','xx.xx.xx','xxxxxxxx','.xxxxxx.','..x..x..'],
+['..xxxx..','.xxxxxx.','xxx..xxx','xx....xx','xxx..xxx','.xxxxxx.','..xxxx..']]
+function icon(n){return '<svg viewBox="0 0 10 10" aria-hidden="true">'+icons[n].map((r,y)=>[...r].map((v,x)=>v==='x'?'<rect x="'+(x+1)+'" y="'+(y+1)+'" width="1" height="1" fill="'+[...colors,'#efa4fc'][n]+'"/>':'').join('')).join('')+'</svg>'}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startPairs(){const deck=document.createElement('div');deck.id='deck';$('game').replaceChildren(deck);const s=state={values:shuffle([0,1,2,3,4,5,0,1,2,3,4,5]),pair:[],turns:0,found:0}
+ s.values.forEach((v,i)=>{let b=button('?',()=>{
+ if(s!==state||s.pair.length>=2||b.classList.contains('show'))return
+ b.classList.add('show');b.innerHTML=icon(v);b.setAttribute('aria-label','Icon '+(v+1));s.pair.push({b,v,i})
+ if(s.pair.length<2)return
+ s.turns++;const [a,c]=s.pair
+ if(a.v===c.v){s.found++;s.pair.forEach(o=>o.b.classList.add('matched'));s.pair=[];msg(s.found===6?'All pairs matched in '+s.turns+' turns!':'Match! Keep going.')}
+ else{msg('Different icons. Try again.');setTimeout(()=>{if(s!==state)return;s.pair.forEach(o=>{o.b.textContent='?';o.b.classList.remove('show');o.b.setAttribute('aria-label','Card '+(o.i+1))});s.pair=[]},720)}
+ points(s.found+'/6 · '+s.turns+' turns')
+ },'card');b.setAttribute('aria-label','Card '+(i+1));deck.appendChild(b)})
+ msg('Flip two cards to find a match.');points('0/6 · 0 turns');ops(['↻ Shuffle',startPairs])}
+function bento(){
+ let q=[];for(let i=0;i<3;i++){let a=1+Math.floor(Math.random()*4),b=1+Math.floor(Math.random()*4);q.push(a,b,10-a-b)}
+ state={q:shuffle(q),history:[]};paintBins()
+}
+function place(i){let s=state;if(s.done)return;if(s.left[i]<s.q[s.history.length]){msg('Too large for batch '+(i+1)+'.');return}s.history.push(i);paintBins()}
+function undo(){state.history.pop();paintBins()}
+function paintBins(){
+ let s=state,idx=s.history.length;s.left=[10,10,10];s.done=idx===s.q.length
+ s.history.forEach((target,j)=>s.left[target]-=s.q[j])
+ $('game').innerHTML='<div class="tag">'+(s.done?'ALL BATCHES FULL':'NEXT REQUEST　→')+'</div><div class="queue">'+s.q.slice(idx).map((v,i)=>'<span style="background:'+colors[(idx+i)%5]+'">'+v+'</span>').join('')+'</div><div class="bins"></div>'
+ for(let i=0;i<3;i++){let b=button('',()=>place(i));b.innerHTML='GPU '+(i+1)+'<div class="meter">'+s.history.map((target,j)=>target===i?'<span class="unit" style="flex:0 1 '+s.q[j]*10+'%;background:'+colors[j%5]+'">'+s.q[j]+'</span>':'').join('')+'</div><b>'+s.left[i]+'</b>Free';b.disabled=s.done;$('game').lastChild.appendChild(b)}
+ points((30-s.left.reduce((a,b)=>a+b,0))+'/30 slots')
+ msg(s.done?'Perfect fit! All three batches are full.':Math.max(...s.left)<s.q[idx]?'No batch fits. Undo a move and try another route.':'Where should the next '+s.q[idx]+' go?')
+ ops(['Undo',undo],['Restart',()=>{state.history=[];paintBins()}],['New puzzle',bento]);$('buttons').firstChild.disabled=!idx
+}
+names.forEach((s,i)=>$('tabs').appendChild(button(s,()=>{location.hash=links[i];select(i)})))
+function route(){let i=Math.max(0,links.indexOf(location.hash.slice(1)));if(mode!==i)select(i)}
+data.forEach((d,i)=>{for(let id of ['zones','gardenKey']){let b=button(id==='zones'?'':String(i+1),()=>chooseFlower(i));b.title=d.repo;b.setAttribute('aria-label',d.repo);$(id).appendChild(b)}})
+addEventListener('hashchange',route);route()
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;if(mode===1&&e.code==='Space'){e.preventDefault();jump()}if(mode===1&&e.code==='KeyP')pause();if(mode===3){if(/^[123]$/.test(e.key))place(+e.key-1);if(e.code==='KeyU')undo()}})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode===1&&state.on&&!state.over&&!state.pause)pause()})
+function step(t){let dt=Math.max(0,Math.min(.04,(t-last)/1000));last=t;elapsed+=dt;if(mode===0)garden(elapsed);if(mode===1)dash(dt);requestAnimationFrame(step)}
+requestAnimationFrame(step)
+</script></html>
+
