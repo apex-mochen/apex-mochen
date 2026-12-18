@@ -4,6 +4,8 @@
 
 <p align="center"><samp><a href="https://github.com/apex-mochen/llm-serving-benchmark-lab">inference</a> · <a href="https://github.com/apex-mochen/llm-data-curation-lab">pretraining data</a> · <a href="https://github.com/apex-mochen/servediff">servediff</a> · <a href="https://github.com/apex-mochen/llm-data-curation-lab/blob/master/docs/CASE-STUDY.md">notes</a></samp></p>
 
+<p align="center"><samp><a href="mailto:dddccclll06@gmail.com">dddccclll06@gmail.com</a></samp></p>
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark-0.gif"><img alt="Reuse a shared prefix in the KV cache" src="./assets/light-0.gif" width="32%"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark-1.gif"><img alt="Detect near-duplicate documents" src="./assets/light-1.gif" width="32%"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/dark-2.gif"><img alt="Mix pretraining data from different sources" src="./assets/light-2.gif" width="32%"></picture></p>
 
 ## Open source
