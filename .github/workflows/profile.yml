@@ -1,0 +1,50 @@
+name: Daily contributions and Merge Garden
+
+on:
+  schedule:
+    - cron: '37 23 * * *' # 07:37 Asia/Shanghai
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/profile.yml'
+      - 'scripts/update.py'
+      - 'scripts/garden.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-profile
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'apex-mochen/apex-mochen' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: main
+      - name: Install the pinned image renderer
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/renderer"
+          echo 'pillow==13.0.0 --hash=sha256:42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca' > "$RUNNER_TEMP/renderer.txt"
+          "$RUNNER_TEMP/renderer/bin/pip" install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/renderer.txt"
+      - name: Refresh public PRs, reviews and plants
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: '"$RUNNER_TEMP/renderer/bin/python" -B scripts/update.py'
+      - name: Publish the complete snapshot
+        run: |
+          git add -- README.md assets/merge-garden.gif assets/garden.json
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "Profile is already current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh public contributions and Merge Garden"
+          git push origin HEAD:main
