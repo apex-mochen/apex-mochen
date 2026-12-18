@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-18",
+  "merged": 111,
+  "reviewed": 115,
+  "plants": [
+    {
+      "repo": "datajuicer/data-juicer",
+      "num": 86
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "num": 6
+    },
+    {
+      "repo": "fsspec/filesystem_spec",
+      "num": 5
+    },
+    {
+      "repo": "awesome-dsh-plugin/awesome-dsh-plugin",
+      "num": 4
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "num": 3
+    },
+    {
+      "repo": "BerriAI/litellm",
+      "num": 1
+    },
+    {
+      "repo": "datajuicer/DataJevBench",
+      "num": 1
+    },
+    {
+      "repo": "huggingface/datatrove",
+      "num": 1
+    },
+    {
+      "repo": "kvcache-ai/Mooncake",
+      "num": 1
+    },
+    {
+      "repo": "ray-project/ray",
+      "num": 1
+    },
+    {
+      "repo": "UKGovernmentBEIS/inspect_ai",
+      "num": 1
+    },
+    {
+      "repo": "vllm-project/vllm-omni",
+      "num": 1
+    }
+  ]
+}
