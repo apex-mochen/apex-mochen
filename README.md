@@ -11,7 +11,7 @@
 ## Open source
 
 <!-- stats:start -->
-[**113** merged PRs](https://github.com/search?q=is%3Apr%20is%3Apublic%20is%3Amerged%20author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) across **12** external repositories · [**140** PRs reviewed](https://github.com/search?q=is%3Apr%20is%3Apublic%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2026-12-23
+[**113** merged PRs](https://github.com/search?q=is%3Apr%20is%3Apublic%20is%3Amerged%20author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) across **12** external repositories · [**142** PRs reviewed](https://github.com/search?q=is%3Apr%20is%3Apublic%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2026-12-24
 
 Data-Juicer **88** · vLLM **6** · SGLang **3** · fsspec **5** · 8 other repositories **11**
 <!-- stats:end -->
