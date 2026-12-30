@@ -11,9 +11,9 @@
 ## Open source
 
 <!-- stats:start -->
-[**113** merged PRs](https://github.com/search?q=is%3Apr%20is%3Apublic%20is%3Amerged%20author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) across **12** external repositories · [**152** PRs reviewed](https://github.com/search?q=is%3Apr%20is%3Apublic%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2026-12-29
+[**114** merged PRs](https://github.com/search?q=is%3Apr%20is%3Apublic%20is%3Amerged%20author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) across **13** external repositories · [**153** PRs reviewed](https://github.com/search?q=is%3Apr%20is%3Apublic%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2026-12-30
 
-Data-Juicer **88** · vLLM **6** · SGLang **3** · fsspec **5** · 8 other repositories **11**
+Data-Juicer **88** · vLLM **6** · SGLang **3** · fsspec **5** · 9 other repositories **12**
 <!-- stats:end -->
 
 **LLM inference**　I work on scheduling, KV cache reuse and transfers in vLLM and SGLang.
@@ -35,6 +35,7 @@ Data-Juicer **88** · vLLM **6** · SGLang **3** · fsspec **5** · 8 other repo
 - **datajuicer/DataJevBench (1)**　[#2](https://github.com/datajuicer/DataJevBench/pull/2)
 - **huggingface/datatrove (1)**　[#557](https://github.com/huggingface/datatrove/pull/557)
 - **kvcache-ai/Mooncake (1)**　[#4895](https://github.com/kvcache-ai/Mooncake/pull/4895)
+- **NVIDIA-NeMo/Curator (1)**　[#2714](https://github.com/NVIDIA-NeMo/Curator/pull/2714)
 - **ray-project/ray (1)**　[#69153](https://github.com/ray-project/ray/pull/69153)
 - **UKGovernmentBEIS/inspect_ai (1)**　[#6923](https://github.com/UKGovernmentBEIS/inspect_ai/pull/6923)
 - **vllm-project/vllm-omni (1)**　[#9977](https://github.com/vllm-project/vllm-omni/pull/9977)
