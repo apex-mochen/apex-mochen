@@ -1,7 +1,7 @@
 {
-  "date": "2027-01-01",
-  "merged": 114,
-  "reviewed": 161,
+  "date": "2027-01-02",
+  "merged": 116,
+  "reviewed": 162,
   "plants": [
     {
       "repo": "datajuicer/data-juicer",
@@ -21,7 +21,7 @@
     },
     {
       "repo": "sgl-project/sglang",
-      "num": 3
+      "num": 4
     },
     {
       "repo": "BerriAI/litellm",
@@ -37,6 +37,10 @@
     },
     {
       "repo": "kvcache-ai/Mooncake",
+      "num": 1
+    },
+    {
+      "repo": "LIUyizheSDU/DeepOntology",
       "num": 1
     },
     {

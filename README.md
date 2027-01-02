@@ -11,9 +11,9 @@
 ## Open source
 
 <!-- stats:start -->
-[**114** merged PRs](https://github.com/search?q=is%3Apr%20is%3Apublic%20is%3Amerged%20author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) across **13** external repositories · [**161** PRs reviewed](https://github.com/search?q=is%3Apr%20is%3Apublic%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2027-01-01
+[**116** merged PRs](https://github.com/search?q=is%3Apr%20is%3Apublic%20is%3Amerged%20author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) across **14** external repositories · [**162** PRs reviewed](https://github.com/search?q=is%3Apr%20is%3Apublic%20reviewed-by%3Aapex-mochen%20-author%3Aapex-mochen%20-user%3Aapex-mochen&type=pullrequests) · 2027-01-02
 
-Data-Juicer **88** · vLLM **6** · SGLang **3** · fsspec **5** · 9 other repositories **12**
+Data-Juicer **88** · vLLM **6** · SGLang **4** · fsspec **5** · 10 other repositories **13**
 <!-- stats:end -->
 
 **LLM inference**　I work on scheduling, KV cache reuse and transfers in vLLM and SGLang.
@@ -30,11 +30,12 @@ Data-Juicer **88** · vLLM **6** · SGLang **3** · fsspec **5** · 9 other repo
 - **vllm-project/vllm (6)**　[#61976](https://github.com/vllm-project/vllm/pull/61976) · [#59962](https://github.com/vllm-project/vllm/pull/59962) · [#59959](https://github.com/vllm-project/vllm/pull/59959) · [#59790](https://github.com/vllm-project/vllm/pull/59790) · [#59399](https://github.com/vllm-project/vllm/pull/59399) · [#59263](https://github.com/vllm-project/vllm/pull/59263)
 - **fsspec/filesystem_spec (5)**　[#2527](https://github.com/fsspec/filesystem_spec/pull/2527) · [#2520](https://github.com/fsspec/filesystem_spec/pull/2520) · [#2519](https://github.com/fsspec/filesystem_spec/pull/2519) · [#2513](https://github.com/fsspec/filesystem_spec/pull/2513) · [#2510](https://github.com/fsspec/filesystem_spec/pull/2510)
 - **awesome-dsh-plugin/awesome-dsh-plugin (4)**　[#5240](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5240) · [#5232](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5232) · [#5229](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5229) · [#5067](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/5067)
-- **sgl-project/sglang (3)**　[#46855](https://github.com/sgl-project/sglang/pull/46855) · [#42077](https://github.com/sgl-project/sglang/pull/42077) · [#41039](https://github.com/sgl-project/sglang/pull/41039)
+- **sgl-project/sglang (4)**　[#46855](https://github.com/sgl-project/sglang/pull/46855) · [#42488](https://github.com/sgl-project/sglang/pull/42488) · [#42077](https://github.com/sgl-project/sglang/pull/42077) · [#41039](https://github.com/sgl-project/sglang/pull/41039)
 - **BerriAI/litellm (1)**　[#43577](https://github.com/BerriAI/litellm/pull/43577)
 - **datajuicer/DataJevBench (1)**　[#2](https://github.com/datajuicer/DataJevBench/pull/2)
 - **huggingface/datatrove (1)**　[#557](https://github.com/huggingface/datatrove/pull/557)
 - **kvcache-ai/Mooncake (1)**　[#4895](https://github.com/kvcache-ai/Mooncake/pull/4895)
+- **LIUyizheSDU/DeepOntology (1)**　[#2](https://github.com/LIUyizheSDU/DeepOntology/pull/2)
 - **NVIDIA-NeMo/Curator (1)**　[#2714](https://github.com/NVIDIA-NeMo/Curator/pull/2714)
 - **ray-project/ray (1)**　[#69153](https://github.com/ray-project/ray/pull/69153)
 - **UKGovernmentBEIS/inspect_ai (1)**　[#6923](https://github.com/UKGovernmentBEIS/inspect_ai/pull/6923)
